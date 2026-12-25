@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bistro, макет нового сайта</title>
+<meta name="claude:search" content="Кликабельный макет сайта квизов bistro для студенческой группы. Можно пройти тест по Excel, отметить вопросы кнопкой «Не уверен», повторить их, увидеть процент, время и топ теста, сохранить вопросы в заметки, открыть архив и режим в стиле Platonus. Тёмная и светлая темы, минималистичный вид.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* ---------- Цвета и основа ---------- */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1215);--raise:light-dark(#f4f2f0,#191d21);--line:light-dark(#dedad6,#2c3237);
+ --ink:light-dark(#17191c,#f0ece8);--mute:light-dark(#62666c,#a4aab1);
+ --accent:light-dark(#c8432a,#ff987e);
+ --ok:light-dark(#1c7a3e,#7fd694);--okbg:light-dark(#e4f4e8,#16291c);
+ --bad:light-dark(#b81f45,#ff8ba3);--badbg:light-dark(#fce8ed,#331820);
+ --mark:light-dark(#8a6100,#f5cb5c);--markbg:light-dark(#fff1c9,#322a12);
+ --ease:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scrollbar-gutter:stable}html:has(.pl){scrollbar-gutter:auto}main{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4.4vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;font-weight:600}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+a{color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums}.mute{color:var(--mute)}.small{font-size:14px}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;transition:transform .15s var(--ease),opacity .15s}
+.btn:active{transform:scale(.97)}.btn.ghost{background:var(--raise);color:var(--ink)}.btn[disabled]{opacity:.35;cursor:default}
+.link{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);min-height:44px;display:inline-flex;align-items:center}
+.link:hover{text-decoration-color:currentColor}
+
+/* ---------- Полоска макета и шапка ---------- */
+.note{background:var(--raise);font-size:14px}.note .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-block:2px}
+.note span{padding:8px 0}
+.top{border-bottom:1px solid var(--line)}.top .wrap{display:flex;align-items:center;gap:6px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none;margin-right:auto}
+.logo i{width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.top nav{display:flex}.top nav a,.who{height:44px;padding:0 14px;display:flex;align-items:center;border-radius:10px;text-decoration:none;font-weight:500}
+.top nav a:hover,.who:hover,.ico:hover{background:var(--raise)}.top nav a[aria-current]{font-weight:700}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
+.who{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px}
+
+/* ---------- Главная ---------- */
+main{padding:44px 0 90px}.cols{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:48px;align-items:start}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:26px 0 8px}
+.seg{display:inline-flex;background:var(--raise);border-radius:12px;padding:4px}.seg button{min-height:44px;padding:0 16px;border-radius:9px;font-weight:500;color:var(--mute)}
+.seg [aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600}
+.find{flex:1 1 180px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:none;padding:0 16px;font-size:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;padding:24px 0;border-bottom:1px solid var(--line);text-decoration:none;position:relative;isolation:isolate}
+.row::before{content:"";position:absolute;inset:0 -18px;border-radius:14px;background:var(--raise);opacity:0;transition:opacity .15s;z-index:-1}.row:hover::before{opacity:1}
+.row p{grid-column:1/-1;color:var(--mute);max-width:62ch}.row .best{font-weight:600;text-align:right;white-space:nowrap}
+.facts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;color:var(--mute);margin-top:6px}
+.ease{display:inline-flex;align-items:center;gap:8px}.dots{display:inline-flex;gap:3px}.dots i{width:12px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--ink)}
+aside{background:var(--raise);border-radius:20px;padding:24px}
+.empty{padding:36px 0;color:var(--mute)}
+
+/* ---------- Страница теста ---------- */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:28px 0}
+.mode{border:2px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:flex-start}.mode[aria-pressed=true]{border-color:var(--ink)}
+.mode b{display:block;font-size:18px;margin-bottom:6px;font-weight:600}.mode span{color:var(--mute);font-size:15px}
+.plain{padding:0;margin:0 0 26px;list-style:none}.plain li{display:flex;gap:12px;padding:7px 0}.plain svg{margin-top:2px;color:var(--mute)}
+
+/* ---------- Вопрос ---------- */
+.quiz{max-width:760px;margin:auto;padding:0 20px}.qtop{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.score{font-weight:700;font-size:20px;position:relative}.fly{position:absolute;right:0;top:0;color:var(--ok);animation:fly .9s var(--ease) forwards;pointer-events:none}
+@keyframes fly{from{transform:translateY(34px);opacity:0}35%{opacity:1}to{transform:translateY(-22px);opacity:0}}
+.ticks{display:flex;gap:5px;margin:16px 0 38px}.ticks i{flex:1;height:8px;border-radius:4px;background:var(--line);position:relative;transition:background .3s}
+.ticks .now{background:var(--mute)}.ticks .ok{background:var(--ok)}.ticks .bad{background:var(--bad)}
+.ticks .un::after{content:"";position:absolute;left:50%;top:13px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--mark)}
+.card,.still{display:block}.card{animation:slide .38s var(--ease)}@keyframes slide{from{transform:translateX(46px);opacity:0}}
+.card h1,.still h1{font-size:clamp(23px,3.4vw,30px);line-height:1.25;margin:8px 0 24px;overflow-wrap:anywhere}
+.opt{width:100%;display:flex;align-items:center;gap:14px;min-height:62px;padding:12px 16px;border-radius:14px;border:2px solid transparent;background:var(--raise);margin-bottom:10px;font-size:17px;transition:border-color .15s,background .25s,opacity .25s;overflow-wrap:anywhere}
+.opt:not([disabled]):hover{border-color:var(--mute)}.opt[disabled]{cursor:default;color:inherit}.opt kbd{font:600 14px "Golos Text",sans-serif;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--bg);color:var(--mute);flex:none}
+.opt em{margin-left:auto;font-style:normal;font-size:14px;font-weight:600;white-space:nowrap}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok em,.opt.ok kbd{color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad);animation:shake .3s}.opt.bad em,.opt.bad kbd{color:var(--bad)}.opt.dim{opacity:.5}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.qend{display:flex;gap:12px;justify-content:space-between;margin-top:22px}
+.unsure{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--line);font-weight:600}
+.unsure[aria-pressed=true]{background:var(--markbg);border-color:var(--mark);color:var(--mark)}.unsure[aria-pressed=true] svg{fill:currentColor;animation:pop .35s var(--ease)}
+@keyframes pop{40%{transform:scale(1.35)}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0}.pair div{border-radius:16px;padding:20px}.pair b{display:block;font-size:44px;line-height:1.1}
+.pair .m{background:var(--markbg);color:var(--mark)}.pair .b{background:var(--badbg);color:var(--bad)}
+
+/* ---------- Результат ---------- */
+.narrow{max-width:860px}.res{max-width:760px}.res h1{font-size:clamp(23px,3.4vw,30px)}.res section{margin-top:56px}
+.big{font-size:clamp(112px,27vw,230px);line-height:1;font-weight:700;letter-spacing:-.05em;margin:18px 0 26px -.04em}.big.full{color:var(--ok)}
+.res dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:20px 0;border-block:1px solid var(--line)}.res dt{color:var(--mute)}.res dd{margin:2px 0 0;font-size:clamp(20px,4vw,28px);font-weight:600}
+.res .me{animation:climb .9s .9s var(--ease) both}
+@keyframes climb{from{transform:translateY(var(--up,0))}}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 10px}.rate button{min-height:64px;border-radius:12px;background:var(--raise);text-align:center;font-weight:600;font-size:18px;transition:transform .2s var(--ease)}
+.rate button:hover{transform:translateY(-3px)}.rate .on{background:var(--ink);color:var(--bg)}.ends{display:flex;justify-content:space-between}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.fall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}.fall svg{position:absolute;top:-30px;stroke-width:4;animation:fall 2.6s .9s cubic-bezier(.3,.2,.7,1) both}
+@keyframes fall{from{transform:none;opacity:1}85%{opacity:1}to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:0}}
+
+/* ---------- Топ теста ---------- */
+table{width:100%;border-collapse:collapse;margin-top:14px}th{font-weight:500;color:var(--mute);font-size:14px;text-align:right;padding:8px 0}td{padding:13px 0;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.tt th:first-child,.tt td:first-child{text-align:left;width:34px;color:var(--mute)}.tt th:nth-child(2),.tt td:nth-child(2){text-align:left}.tt td:nth-child(2){font-weight:600;white-space:normal;overflow-wrap:anywhere;padding-right:10px}.tt th:last-child,.tt td:last-child{width:74px}.tt td span{color:var(--ok);font-weight:600}.tt .me td{color:var(--accent)}
+
+/* ---------- Заметки ---------- */
+.cntr{margin-left:7px;min-width:24px;padding:0 7px;border-radius:12px;background:var(--raise);font-size:14px;line-height:24px;text-align:center;font-weight:600}
+.grp{margin-top:36px}.nt{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}.nt details{flex:1}.nt summary{cursor:pointer;padding:10px 0;font-size:17px;overflow-wrap:anywhere}.nt details p{padding:0 0 12px 18px;overflow-wrap:anywhere}.nt .ico{color:var(--mute);flex:none}
+.undo{display:flex;gap:16px;align-items:center;margin-top:20px;padding:6px 18px;border-radius:12px;background:var(--raise)}.grp .marks{gap:20px}
+.marks{display:flex;gap:10px;flex-wrap:wrap}.unsure.keep[aria-pressed=true]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.unsure:not(.keep)[aria-pressed=true] svg{fill:none}
+
+/* ---------- Что нового ---------- */
+.ideas{display:grid;grid-template-columns:minmax(0,1fr);max-width:820px}.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;padding:22px 0;border-bottom:1px solid var(--line)}
+.idea p{color:var(--mute);max-width:64ch}.idea a{grid-row:span 2;align-self:center;white-space:nowrap}.more{margin:52px 0 6px}
+
+/* ---------- Новый тест ---------- */
+.hrow{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.form{max-width:720px;margin-top:14px}.form label,.form legend{font-weight:600}.form>label{display:block;margin-top:24px}.form>.hrow{margin-top:16px}.form label .mute{font-weight:400}
+.form input,.form textarea{width:100%;min-height:52px;border:1px solid var(--mute);border-radius:12px;background:none;color:inherit;padding:0 16px;margin-top:8px;font:inherit}.form textarea{padding:14px 16px;resize:vertical;display:block}
+.form fieldset{border:0;margin:30px 0 0;padding:24px;border-radius:20px;background:var(--raise)}.form legend{float:left;width:100%;padding:0;font-size:21px;margin-bottom:14px}.form legend+label{clear:both;display:block}
+.cnt{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 12px}.cnt input{width:110px;margin:0;background:var(--bg);font-weight:600;font-size:20px}.cnt .seg{background:var(--bg)}.cnt .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}.cnt .seg [disabled]{opacity:.4;cursor:default}
+.err{color:var(--bad)}.good{color:var(--ok)}#as,#ae{margin-top:10px}
+
+/* ---------- Окно входа ---------- */
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:28px;width:min(400px,calc(100vw - 32px))}dialog::backdrop{background:#000a}
+dialog[open]{animation:pin .3s var(--ease)}@keyframes pin{from{transform:translateY(20px);opacity:0}}
+dialog label{display:block;font-weight:600;margin-top:18px}dialog input{width:100%;height:52px;border:1px solid var(--mute);border-radius:12px;background:none;padding:0 16px;margin-top:6px;font-size:16px}
+dialog .acts{margin-top:22px}
+
+/* ---------- Режим Платонус: новый вид (v6), красный #D60435 как у МУИТ, всегда светлый ---------- */
+.pl{--red:#d60435;--blue:#0770a7;--green:#129c83;color-scheme:light;display:grid;grid-template-columns:64px minmax(0,1fr);min-height:100vh;background:#f5f5f9;color:#343434;font:15px/1.5 "Public Sans","Segoe UI",system-ui,sans-serif}
+.pl .side{background:#202327;color:#c3c8ce;display:flex;flex-direction:column;align-items:center}.pl .side i{width:64px;height:54px;display:grid;place-items:center}.pl .side i:first-child{height:64px;background:var(--red);color:#fff}.pl .side i.on{color:#fff;background:#3a3f45;box-shadow:inset 3px 0 var(--red)}
+.pl .area{padding-bottom:40px}.pl .hat{background:#fff;padding:0 24px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 1px 4px #28324614}
+.pl .box{background:#fff;margin:24px;padding:24px;border-radius:6px;box-shadow:0 1px 5px #2832461c}
+.pl .stud{display:flex;gap:18px;flex-wrap:wrap;line-height:1.6;color:#666}.pl .stud b{color:#444}.pl .ava{width:84px;height:84px;border-radius:50%;background:#dfe3e8;color:#fff;display:grid;place-items:center}.pl .ava svg{width:48px;height:48px;fill:#fff}
+.pl .stud h1{font:600 19px/1.4 "Public Sans","Segoe UI",sans-serif;color:#566a7f;letter-spacing:0;margin-bottom:4px}.pl .time{margin-left:auto;text-align:right}.pl .time b{display:block;color:var(--blue);font-size:31px;line-height:1.25;font-weight:500}
+.pl .red,.pl .out{border-radius:6px;padding:0 18px;min-height:44px;border:1px solid var(--red);font-weight:500}.pl .red{background:var(--red);color:#fff;box-shadow:0 2px 4px #d6043566}.pl .red:hover{background:#b9032d}.pl .out{background:#fff;color:var(--red)}.pl .out:hover{background:#fdeef2}.pl .time .red{margin-top:12px;background:var(--blue);border-color:var(--blue);box-shadow:0 2px 4px #0770a766}.pl .time .red:hover{background:#065d8b}
+.pl .nav{display:flex;gap:8px;align-items:center;margin-bottom:16px}.pl .nav button{width:44px;height:44px;text-align:center;font-size:24px;color:#6e757b;border-radius:6px}.pl .nav button:hover:not([disabled]){background:#f3f3f6}.pl .nav button[disabled]{opacity:.35}.pl select{height:44px;border:1px solid #d9dee3;border-radius:6px;background:#fff;color:#2c2c2c;font:inherit;font-size:16px;padding:0 12px}
+.pl .q{font-size:19px;line-height:1.35;font-weight:700;color:#707070;padding-bottom:14px;overflow-wrap:anywhere}.pl .o{display:flex;gap:20px;align-items:center;min-height:54px;padding:12px 10px;border-bottom:1px solid #dbddde;font-size:18px;line-height:1.35;color:#262829;cursor:pointer;overflow-wrap:anywhere}.pl .o:nth-child(odd){background:#f8fafb}
+.pl .o input{appearance:none;width:26px;height:26px;margin:0;border:1px solid #c3c9cf;border-radius:50%;background:#fff;flex:none}.pl .o input:checked{border:9px solid var(--red);box-shadow:0 2px 4px #d6043566}
+.pl .line{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-top:22px}.pl .ns{display:flex;flex-wrap:wrap;gap:3px;flex:1 1 300px}.pl .ns button{width:36px;height:34px;border-radius:5px;background:#f0f2f4;color:#5d6d7f;text-align:center;font-size:15px}.pl .ns .a{background:var(--green);color:#fff;font-weight:600;box-shadow:0 1px 3px #129c8366}.pl .ns .c{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 1px 3px #0770a766}
+.pl .end{border:1px solid #8592a3;border-radius:6px;min-height:44px;padding:0 20px;color:#5d6d7f;background:#fff}.pl .end:hover{background:#f3f4f6}.pl .sb{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;min-width:44px;min-height:44px;font-size:14px;color:#5d6d7f}.pl .nav .sb{width:auto;font-size:14px;color:#5d6d7f}.pl .star{color:#ffb400;fill:currentColor;width:24px;height:24px}.pl .lab{display:flex;align-items:center;font-size:17px;margin-bottom:8px}
+.pl td,.pl th{border:1px solid #d9dee3;padding:12px 8px;text-align:center!important;font-size:14px!important;color:#343434!important;font-weight:400!important}.pl th{color:#566a7f!important}.pl :focus-visible{outline-color:var(--red)}
+.pl .r{color:#0c6b5a;font-weight:700}.pl .w{color:#b9032d;font-weight:700}.pl .ask{border:1px solid var(--red)}
+
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr);gap:40px}}
+@media(max-width:700px){.pl{grid-template-columns:minmax(0,1fr)}.pl .side{display:none}.pl .hat{padding:0 12px}.pl .box{margin:12px;padding:16px 14px}.pl .ava{width:56px;height:56px}.pl .ava svg{width:32px;height:32px}.pl .stud>div:nth-child(2){flex:1}.pl .time{margin:0;text-align:center;width:100%;font-size:17px}.pl .ns{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));flex-basis:100%}.pl .ns button{width:auto;height:36px}.pl .end{margin-left:auto}}
+@media(max-width:560px){.form fieldset{padding:18px 16px}.cnt .seg button{padding:0 12px}main{padding-top:30px}.modes{grid-template-columns:minmax(0,1fr)}.logo span{display:none}.top nav a,.who{padding:0 10px}.wrap,.quiz{padding-inline:16px}.top .wrap{gap:0}.who{max-width:104px}.row{grid-template-columns:minmax(0,1fr)}.row .best{text-align:left;grid-row:4}.idea{grid-template-columns:minmax(0,1fr)}.idea a{justify-self:start}.hide{display:none}.row::before{inset:0 -10px}.qend{flex-direction:column}.marks .unsure{flex:1;justify-content:center;white-space:nowrap}.top nav a{padding:0 8px}.unsure{padding:0 14px}.opt em{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fall{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="login" aria-labelledby="lt"><form method="dialog" id="lf">
+ <h2 id="lt">Ник и PIN</h2>
+ <p class="mute" style="margin-top:6px">По ним сохраняются очки. Ник видят все в топе.</p>
+ <label for="nick">Ник</label><input id="nick" maxlength="16" autocomplete="off" required>
+ <label for="pin">PIN, 4 цифры</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+ <p class="small mute" style="margin-top:10px">В макете подойдут любые цифры, они никуда не отправляются.</p>
+ <div class="acts"><button class="btn" type="submit">Войти</button><button class="btn ghost" type="button" id="lc">Отмена</button></div>
+</form></dialog>
+<script>
+{
+/* ================= Данные ================= */
+const TESTS=[
+ {t:'Excel 1/3. Формулы и функции',d:'Ссылки на ячейки, вычисления по условиям, логические функции, поиск и ошибки в формулах.',n:50,e:4,v:14},
+ {t:'Excel 2/3. Таблицы и обработка данных',d:'Работа с текстом и датами, сортировка, фильтры, дубликаты и проверка данных.',n:50,e:3,v:11},
+ {t:'Excel 3/3. Анализ и диаграммы',d:'Условное форматирование, сводные таблицы, диаграммы и анализ «что если».',n:50,e:2,v:9},
+ {t:'Excel. Общий тест',d:'Все три части вместе, перед экзаменом.',n:150,e:2,v:6},
+ {t:'Word. Стили и оглавление',d:'Заголовки, автооглавление, разделы и колонтитулы.',n:40,e:5,v:17,arc:'Закрыт 28 ноября'},
+ {t:'PowerPoint. Слайды и анимация',d:'Образец слайдов, переходы, показ докладчика.',n:30,e:4,v:12,arc:'Закрыт 7 ноября'}];
+TESTS.forEach(x=>x.pl=15); /* pl: сколько вопросов в режиме Платонус */
+/* Придуманный топ: процент, секунды, сколько раз набрано 100%. Для каждого теста и режима ники сдвигаются */
+const NAMES=['qaz_dev','Aruzhan','matcha','nurik07','tabletop','Dias','cat_in_sql','zhanel','F5_F5'];
+const LADDER=[[100,372,4],[100,431,2],[100,508,1],[96,395,0],[92,540,0],[88,467,0],[80,612,0],[74,580,0],[62,655,0]];
+const QS=[
+['Which cell address refers to column C and row 7?',['C7','7C','C:7','R7C'],0],
+['Which reference remains unchanged when copied?',['A$1','$A$1','$A1','A1'],1],
+['Which reference locks only the row?',['$A1','A$1','$A$1','A1'],1],
+['Which operator performs exponentiation?',['^','Multiplication sign (*)','%','/'],0],
+['What is the result of =20/4+3?',['5','7','8','23'],2],
+['What does =MOD(17,5) return?',['3','5','12','2'],3],
+['What does COUNT count?',['Only text cells','All nonempty cells','Cells containing numbers','Blank cells'],2],
+['In =IF(A1>=60,"Pass","Fail"), what is returned when A1 is 75?',['Pass','TRUE only','Fail','60'],0],
+['Which reference locks only the column?',['A1','$A$1','A$1','$A1'],3],
+['Why use named ranges?',['To delete formulas','To increase file size','To disable calculations','To make formulas easier to read and maintain'],3],
+['Which symbol is the standard prefix used to write an Excel formula?',['+','#','=','@'],2],
+['Which formula calculates 15 percent of A1?',['=A1*15%','=15/A1','=A1+15','=A1/15'],0],
+['Which formula rounds A1 to two decimal places?',['=ROUND(A1,2)','=DECIMAL(A1,2)','=ROUND(A1)','=TRUNC(A1,2)'],0],
+['What does =ABS(-12) return?',['0','144','12','-12'],2],
+['Which function adds values in A1:A10?',['=ADD(A1:A10)','=TOTAL(A1:A10)','=SUM(A1:A10)','=PLUS(A1:A10)'],2],
+['Which function returns the arithmetic mean?',['MEAN','AVGONLY','MID','AVERAGE'],3],
+['What does COUNTA count?',['Nonempty cells','Only blank cells','Only formulas with errors','Only numeric cells'],0],
+['Which function counts records meeting several conditions?',['SUMIFS','AVERAGEIF','COUNTIF','COUNTIFS'],3],
+['Which function counts cells meeting one condition?',['COUNT','COUNTA','COUNTIF','SUMIF'],2],
+['Which function can replace an error with a custom value?',['ISBLANK','COUNTIF','ERRORIF','IFERROR'],3]];
+const EASE=['','очень трудно','трудно','средне','легко','очень легко'];
+
+/* ================= Мелочи ================= */
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const P={check:'<path d="M4 12.5 9.5 18 20 6.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ask:'<path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.1-1.5 2.3M12 18.5v.1"/>',mark:'<path d="M6 3h12v18l-6-4.5L6 21z"/>',mix:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',theme:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',back:'<path d="M15 5l-7 7 7 7"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',screen:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',book:'<path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',star:'<path d="M12 2.5l2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8z"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+const qn=n=>n+' '+plural(n,'вопрос','вопроса','вопросов');
+const dots=e=>`<span class="dots" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=e?'on':''}"></i>`).join('')}</span>`;
+const hms=s=>[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
+
+let me={nick:'',best:{},notes:[]};try{me=JSON.parse(localStorage.bistroMock2)||me}catch(e){}
+const own=TESTS.length,save=()=>{try{localStorage.bistroMock2=JSON.stringify(me)}catch(e){}};
+for(const k in me.best){if(!/\D/.test(k)){me.best[k+'std']??=me.best[k];delete me.best[k]}else if(parseInt(k)>=own)delete me.best[k]} /* свои тесты в макете живут до обновления страницы */
+let gone=null,tab='now',find='',mode='std',Q=null,X=null,R=null,tick=0,after=null;
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+
+/* Топ у каждого теста свой для каждого режима: выше процент, при равном проценте меньше время */
+const better=(a,b)=>b.p-a.p||a.s-b.s,pct=(k,n)=>k===n?100:Math.min(99,Math.round(k/n*100));
+const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
+const board=(t,m)=>{const x=TESTS[t],N=m==='plat'?x.pl:x.n;
+ const l=x.qs?[]:LADDER.map(([p,s,c],k)=>({n:NAMES[(k+t*2+(m==='plat'?4:0))%9],p:pct(Math.round(p*N/100),N),s:Math.round(s*N/50),c}));
+ if(me.best[t+m]&&!x.arc)l.push({n:me.nick||'Вы',...me.best[t+m],me:1});return l.sort(better)};
+const table=(l,up)=>`<table class="tt"><thead><tr><th aria-label="Место">№</th><th>Ник</th><th>Процент</th><th>Время</th></tr></thead><tbody>${l.map((x,i)=>`<tr class="${x.me?'me':''}" ${x.me&&up?`style="--up:${(l.length-1-i)*100}%"`:''}><td class="num">${i+1}</td><td>${esc(x.n)}</td><td class="num">${x.p}%${x.p===100&&x.c>1?` <span>(x${x.c})</span>`:''}</td><td class="num">${mmss(x.s)}</td></tr>`).join('')}</tbody></table>`;
+const mine=t=>[me.best[t+'std'],me.best[t+'plat']].filter(Boolean).sort(better)[0];
+
+/* Заметки: сохранённые вопросы */
+const noted=q=>me.notes.findIndex(x=>x.q===q.q&&x.from===q.from);
+const wipe=src=>{gone=me.notes;me.notes=src?me.notes.filter(x=>x.from!==src):[];save();render(1);$('[data-do=undo]').focus({preventScroll:true})};
+const flip=q=>{const i=noted(q);i<0?me.notes.push({q:q.q,a:q.a,o:[...q.o],from:q.from}):me.notes.splice(i,1);save()};
+
+/* ================= Общая рамка ================= */
+const frame=(cur,html)=>`<div class="note"><div class="wrap"><span>Макет, данные для примера</span><button class="link" data-do="role">${me.stud?'Вид студента. Показать вид автора':'Вид автора. Показать вид студента'}</button><a class="link" href="#news">Что нового</a></div></div>
+<header class="top"><div class="wrap"><a class="logo" href="#home" aria-label="bistro, к тестам"><i>${ic('check')}</i><span>bistro</span></a>
+<nav><a href="#home" ${cur==='home'?'aria-current="page"':''}>Тесты</a><a href="#notes" ${cur==='notes'?'aria-current="page"':''}>Заметки${me.notes.length?`<span class="cntr num">${me.notes.length}</span>`:''}</a></nav>
+<button class="who" data-do="login">${me.nick?esc(me.nick):'Войти'}</button><button class="ico" data-do="theme" aria-label="Сменить тему">${ic('theme')}</button></div></header><main>${html}</main>`;
+
+/* ================= Экраны ================= */
+const rows=()=>{const l=TESTS.map((x,i)=>({...x,i})).filter(x=>(tab==='arc')===!!x.arc&&(x.t+x.d).toLowerCase().includes(find.toLowerCase()));
+ return l.map(x=>`<a class="row" href="#test-${x.i}"><h2>${esc(x.t)}</h2><span class="best num">${mine(x.i)?`Ваш лучший: ${mine(x.i).p}%, ${mmss(mine(x.i).s)}`:x.arc||'Ещё не проходили'}</span><p>${esc(x.d)}</p>
+ <span class="facts"><span>${qn(x.n)}</span><span>Платонус: ${x.pl}</span><span class="ease">${x.e?`Запомнить ${EASE[x.e]} ${dots(x.e)}`:'Оценок пока нет'}</span></span></a>`).join('')||'<p class="empty">Ничего не нашлось. Попробуйте другое слово или загляните в соседнюю вкладку.</p>'};
+const V={
+home:()=>frame('home',`<div class="wrap narrow"><div class="hrow"><h1>Что сдаём сегодня?</h1>${me.stud?'':'<a class="btn ghost" href="#add">Добавить тест</a>'}</div>
+ <div class="bar"><div class="seg"><button data-tab="now" aria-pressed="${tab==='now'}">Актуальные</button><button data-tab="arc" aria-pressed="${tab==='arc'}">Архив</button></div>
+ <input class="find" id="find" type="search" placeholder="Найти тест" aria-label="Найти тест" value="${esc(find)}"></div>
+ ${tab==='arc'?'<p class="mute small">Архив можно проходить сколько угодно. Топ в нём уже закрыт.</p>':''}<div id="rows">${rows()}</div></div>`),
+
+add:()=>frame('',`<div class="wrap"><a class="link" href="#home">${ic('back')} Все тесты</a><form class="form" id="af" novalidate><h1>Новый тест</h1>
+ <label for="at">Название</label><input id="at" maxlength="80" autocomplete="off" placeholder="Например, Экономика. Темы 1–5">
+ <label for="ad">Описание <span class="mute">необязательно</span></label><input id="ad" maxlength="160" autocomplete="off">
+ <div class="hrow"><label for="aq">Вопросы</label><button class="link" type="button" data-do="sample">Вставить пример</button></div>
+ <p class="mute small" id="ah">Первая строка вопрос, ниже варианты. Перед верным поставьте звёздочку. Между вопросами пустая строка.</p>
+ <textarea id="aq" rows="11" aria-describedby="ah as" spellcheck="false" placeholder="Сколько будет 2 + 2?&#10;3&#10;*4&#10;5&#10;&#10;Следующий вопрос"></textarea><p class="small" id="as" role="status"></p>
+ <fieldset><legend>Режим Платонус</legend><label for="an">Сколько вопросов в тесте</label>
+ <div class="cnt"><input id="an" type="number" min="1" inputmode="numeric" value="30" aria-describedby="ai"><div class="seg">${[10,20,30,40].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" data-n="all">Все</button></div></div>
+ <p class="mute" id="ai" role="status"></p></fieldset>
+ <p class="err" id="ae" role="alert"></p><div class="acts"><button class="btn" type="submit">Добавить тест</button><a class="btn ghost" href="#home">Отмена</a></div></form></div>`),
+
+test:i=>{const x=TESTS[i],b=board(i,mode);return frame('',`<div class="wrap"><a class="link" href="#home">${ic('back')} Все тесты</a><div class="cols" style="margin-top:14px"><section>
+ <h1>${esc(x.t)}</h1><p class="mute" style="margin-top:14px;max-width:60ch">${esc(x.d)}</p><p style="margin-top:14px" class="ease">${x.e?`Запомнить ${EASE[x.e]} ${dots(x.e)} <span class="mute small">${x.v} ${plural(x.v,'оценка','оценки','оценок')}</span>`:'Лёгкость запоминания пока никто не оценил'}</p>
+ <div class="modes"><button class="mode" data-mode="std" aria-pressed="${mode==='std'}"><b>Обычный</b><span>Ответ проверяется сразу. Сомнительные вопросы и ошибки повторяются в конце.</span></button>
+ <button class="mode" data-mode="plat" aria-pressed="${mode==='plat'}"><b>Платонус</b><span>Как на экзамене: ${qn(x.pl)} из ${x.n}, ${x.pl} мин., результат только в конце.</span></button></div>
+ <ul class="plain"><li>${ic('mix')}${mode==='plat'&&x.pl<x.n?'Каждый раз другой набор вопросов, порядок и варианты перемешаны':'Вопросы и варианты каждый раз в новом порядке'}</li><li>${ic('clock')}Быстрый верный ответ даёт больше очков, максимум 1000 за тест</li></ul>
+ <button class="btn" data-start="${i}">Начать тест</button><p class="mute small" style="margin-top:12px">${x.qs?'Это ваш тест. В макете он хранится до обновления страницы.':`Всего ${qn(x.n)}. В макете загружены только 20${i?' из теста Excel 1/3':''}${mode==='std'?', в обычном режиме показаны 8':''}.`}</p></section>
+ <aside><h2>Топ теста</h2><p class="mute small" style="margin:4px 0 8px">${mode==='plat'?'Режим Платонус':'Обычный режим'}${x.arc?', топ закрыт':''}</p>${b.length?table(b):'<p class="mute">Пока никто не проходил. Будьте первым.</p>'}</aside></div></div>`)},
+
+quiz:()=>{if(!Q)begin(0);
+ if(Q.phase==='gate'){const u=Q.l.filter(q=>q.un).length,b=Q.l.filter(q=>!q.ok).length,n=Q.l.filter(q=>q.un||!q.ok).length;
+  return frame('',`<div class="quiz card"><h1 style="font-size:clamp(28px,4vw,38px)">Осталось закрепить</h1><p class="mute">Те же вопросы, но варианты уже в другом порядке. За исправленную ошибку вернётся часть очков.</p>
+  <div class="pair"><div class="m"><b class="num">${u}</b>не уверены</div><div class="b"><b class="num">${b}</b>${plural(b,'ошибка','ошибки','ошибок')}</div></div>
+  <div class="acts"><button class="btn" data-do="again">Повторить ${n} ${plural(n,'вопрос','вопроса','вопросов')}</button><button class="btn ghost" data-do="finish">Сразу к результату</button></div></div>`)}
+ const ag=Q.phase==='again',set=ag?Q.ag:Q.l,q=set[Q.i],done=q.pick!=null;
+ return frame('',`<div class="quiz"><div class="qtop"><a class="link" href="#${Q.t<0?'notes':'test-'+Q.t}">${ic('back')} Выйти</a><span class="mute num">${ag?'Повтор':'Вопрос'} ${Q.i+1} из ${set.length}</span><span class="score num" aria-label="Очки">${Math.round(Q.pts)}${Q.fly?`<span class="fly">+${Q.fly}</span>`:''}</span></div>
+ <div class="ticks" aria-hidden="true">${set.map((x,k)=>`<i class="${x.pick!=null?(x.o[x.pick]===x.a?'ok':'bad'):k===Q.i?'now':''} ${!ag&&x.un?'un':''}"></i>`).join('')}</div>
+ <div class="${Q.fresh?'card':'still'}"><h1>${esc(q.q)}</h1><div>${q.o.map((o,k)=>{const r=done&&o===q.a,w=done&&k===q.pick&&!r;return `<button class="opt ${r?'ok':w?'bad':done?'dim':''}" data-pick="${k}" ${done?'disabled':''}><kbd>${k+1}</kbd><span>${esc(o)}</span>${r?'<em>Верно</em>':w?'<em>Ваш ответ</em>':''}</button>`}).join('')}</div></div>
+ <div class="qend"><div class="marks">${ag?'':`<button class="unsure" data-do="unsure" aria-pressed="${!!q.un}">${ic('ask')}Не уверен</button>`}<button class="unsure keep" data-do="note" aria-pressed="${noted(q)>=0}">${ic('mark')}${noted(q)>=0?'В заметках':'В заметки'}</button></div><button class="btn" data-do="next" ${done?'':'disabled'}>${Q.i+1<set.length?'Дальше':'Готово'}</button></div>
+ <p class="mute small hide" style="margin-top:18px">С клавиатуры: 1–4 ответ, ${ag?'':'U не уверен, '}S в заметки, Enter дальше.</p></div>`)},
+
+result:()=>{const r=R||{t:0,m:'std',n:50,right:50,time:356,pts:948,demo:1},pc=pct(r.right,r.n),nt=r.t<0,x=TESTS[r.t];
+ let l=nt?[]:board(r.t,r.m);if(r.demo)l=[...l.filter(y=>!y.me),{n:me.nick||'Вы',p:pc,s:r.time,c:2,me:1}].sort(better);const rk=l.findIndex(y=>y.me)+1;
+ return frame('',`${pc===100?`<div class="fall" aria-hidden="true">${Array.from({length:34},(_,i)=>`<svg viewBox="0 0 24 24" style="left:${(i*37)%100}%;color:var(--${['ok','accent','mark'][i%3]});--x:${(i*53)%160-80}px;--r:${(i*97)%540-270}deg;animation-delay:${.9+(i%9)*.09}s">${P.check}</svg>`).join('')}</div>`:''}
+ <div class="wrap res"><h1>${nt?'Заметки':esc(x.t)}</h1>${r.demo?'<p class="mute">Пример результата. Пройдите тест, чтобы увидеть свой.</p>':''}
+ <div class="big num ${pc===100?'full':''}" id="big" data-p="${pc}">${pc}%</div>
+ <dl><div><dt>Верно</dt><dd class="num">${r.right} из ${r.n}</dd></div><div><dt>Время</dt><dd class="num">${mmss(r.time)}</dd></div><div><dt>Очки</dt><dd class="num">${r.pts}</dd></div></dl>
+ <div class="acts">${nt?`<button class="btn" data-drill="${esc(r.src)}">Прорешать ещё раз</button><a class="btn ghost" href="#notes">К заметкам</a>`:`<button class="btn" data-start="${r.t}">Пройти ещё раз</button><a class="btn ghost" href="#home">К тестам</a>`}</div>
+ ${nt?'':`<section><h2>Топ теста</h2><p class="mute" style="margin-top:4px">${r.m==='plat'?'Режим Платонус':'Обычный режим'}. ${x.arc?'Архивный топ закрыт, новый результат в него не идёт.':`Вы на ${rk} месте. В топ идёт лучшая попытка.`}</p>${table(l,1)}</section>
+ <section><h2>Легко ли запомнить ответы?</h2><p class="mute" style="margin-top:4px">Оценка поможет другим понять, сколько времени закладывать.</p>
+ <div class="rate" id="rate">${[1,2,3,4,5].map(i=>`<button data-rate="${i}" aria-label="${EASE[i]}">${i}</button>`).join('')}</div><div class="ends small mute"><span>Очень трудно</span><span id="rt" role="status"></span><span>Очень легко</span></div></section>`}</div>`)},
+
+notes:()=>{const N=me.notes.length,g=[...new Set(me.notes.map(x=>x.from))];return frame('notes',`<div class="wrap narrow"><div class="hrow"><h1>Заметки</h1>${N?`<div class="marks"><button class="btn" data-drill="">Прорешать ${qn(N)}</button><button class="btn ghost" data-wipe="">Очистить всё</button></div>`:''}</div>${gone?`<div class="undo" role="status"><span>Убрано: ${qn(gone.length-N)}.</span><button class="link" data-do="undo">Вернуть</button></div>`:''}
+ ${N?g.map(t=>`<section class="grp"><div class="hrow"><h2>${esc(t)}</h2>${g.length>1?`<div class="marks"><button class="link" data-drill="${esc(t)}">Прорешать</button><button class="link" data-wipe="${esc(t)}">Очистить</button></div>`:''}</div>${me.notes.map((x,i)=>x.from!==t?'':`<div class="nt"><details><summary>${esc(x.q)}</summary><p>Ответ: <b>${esc(x.a)}</b></p></details><button class="ico" data-del="${i}" aria-label="Убрать из заметок" title="Убрать из заметок">${ic('x')}</button></div>`).join('')}</section>`).join('')
+ :'<p class="empty">Здесь появятся вопросы, которые вы сохраните. Во время теста нажмите «В заметки», а в режиме Платонус жёлтую звезду.</p><a class="btn ghost" href="#home">К тестам</a>'}</div>`)},
+
+news:()=>{const I=[['Кнопка «Не уверен»','Отметить можно до ответа или после. В конце отмеченные вопросы и ошибки идут отдельным кругом.','quiz','Открыть вопрос'],
+ ['Новый порядок каждый раз','Перемешиваются и вопросы, и варианты, на повторе тоже. Запоминается ответ, а не его место.','quiz','Проверить'],
+ ['Очки за точность и скорость','До 700 за верные ответы и до 300 за скорость. Максимум 1000 за тест. Видны в результате, на место в топе не влияют.','result','Открыть результат'],
+ ['Топ у каждого теста','Ник, процент и время. Выше тот, у кого больше процент, при равенстве тот, кто быстрее. У обычного режима и Платонуса топ отдельный, потому что вопросов в них разное количество.','test-0','Открыть тест'],
+ ['Сколько раз набрал 100%','Если 100% было больше одного раза, рядом стоит (x2), (x3) и так далее.','test-0','Открыть тест'],
+ ['Заметки','Любой вопрос можно сохранить в отдельную вкладку, а потом прорешать все сразу или по одной теме. Заметки можно очистить целиком, по теме или по одной, и сразу вернуть, если нажали случайно.','notes','Открыть заметки'],
+ ['Результат и анимация','Крупный процент, верные ответы, время и очки, ниже топ теста. Процент набегает, ваша строка поднимается в топе, за 100% падают галочки.','result','Посмотреть'],
+ ['Архив','Старые темы уходят с главной во вкладку «Архив». Их можно проходить, но их топ уже закрыт.','archive','Открыть архив'],
+ ['Режим Платонус','Вид сверен с Platonus МУИТ версии 6.26. Есть таймер, пропуск вопросов, список всех вопросов и оценка в конце.','platonus','Запустить'],
+ ['Добавление тестов','Кнопка видна только авторам, то есть вам с другом. Остальная группа её не видит. Сравнить можно переключателем вида в верхней полоске макета.','home','Открыть тесты'],
+ ['Число вопросов для Платонуса','Задаётся при добавлении теста. На каждую попытку случайно берётся столько вопросов из всей базы, сначала те, что ещё не попадались. На вопрос даётся минута.','add','Добавить тест'],
+ ['Оценка запоминания','После теста каждый ставит от 1 до 5. Средняя оценка видна в списке тестов.','result','Поставить'],
+ ['Вход по нику и PIN','Без почты и регистрации. Чужой ник занять нельзя, очки доступны с любого телефона.','login','Открыть окно']];
+ const M=[['Тренировка по своим ошибкам','Собрать в один тест вопросы, где человек ошибался за всё время.'],['Самые трудные вопросы','Показать, на чём чаще всего ошибается вся группа.'],['Кнопка «В вопросе ошибка»','Чтобы неверный ответ в базе можно было быстро поправить.'],['Вызов другу','Ссылка на тест с вашим результатом, который нужно побить.']];
+ const F=[['Повтор ошибок показывает варианты в том же порядке','Легко нажать на то же место, не думая.'],['Цвета спорят со смыслом','Неверный ответ подсвечен синим, а кружок выбора красный даже у верного.'],['Мало полезного видно сразу','Шапка, отступы и карточки занимают экран, поэтому без прокрутки видны только два теста.']];
+ return frame('',`<div class="wrap"><div class="ideas"><h1>Что нового и почему</h1>${I.map(([a,b,h,c])=>`<div class="idea"><h2>${a}</h2>${h==='login'?`<a class="link" href="#news" data-do="login">${c}</a>`:`<a class="link" href="#${h}">${c}</a>`}<p>${b}</p></div>`).join('')}
+ <h1 class="more" style="font-size:28px">Что заметил на нынешнем сайте</h1>${F.map(([a,b])=>`<div class="idea"><h2>${a}</h2><p style="grid-column:1/-1">${b}</p></div>`).join('')}
+ <h1 class="more" style="font-size:28px">Что ещё можно добавить</h1>${M.map(([a,b])=>`<div class="idea"><h2>${a}</h2><p style="grid-column:1/-1">${b}</p></div>`).join('')}</div></div>`)},
+
+platonus:()=>{if(!X)beginX(0);const d=new Date(),q=X.l[X.i],a=X.l.filter(y=>y.pick!=null).length,T=TESTS[X.t],ok=X.l.filter(y=>y.pick!=null&&y.o[y.pick]===y.a).length;
+ const head=`<div class="side" aria-hidden="true"><i>${ic('check')}</i><i>${ic('home')}</i><i class="on">${ic('screen')}</i><i>${ic('book')}</i><i>${ic('cal')}</i><i>${ic('user')}</i></div>`;
+ const stud=r=>`<div class="box stud"><div class="ava">${ic('user')}</div><div><h1>${esc(me.nick||'Гость')}</h1>Дисциплина: <b>${esc(T.t)}</b><br>Время тестирования: <b>${X.max/60} мин.</b><br>Вид контроля: <b>Тренировка</b></div><div class="time">${r}</div></div>`;
+ const hat='<div class="hat"><span>Тренировка bistro, это не Platonus</span><button class="red" data-do="leave">Выйти</button></div>';
+ const star=(y,k)=>`<button class="sb" data-star="${k}" aria-pressed="${noted(y)>=0}" title="Сохранить в заметки" aria-label="Вопрос ${k+1}, сохранить в заметки">${noted(y)>=0?'В заметках':''}${ic('star').replace('<svg','<svg class="star"')}</button>`;
+ if(X.end)return `<div class="pl">${head}<div class="area">${hat}${stud(`Затрачено времени<b>${hms(X.used)}</b>`)}<div class="box"><p>Результаты тестирования</p><table><thead><tr><th>Всего вопросов</th><th>Из них правильно</th><th>Оценка за тестирование</th></tr></thead><tbody><tr><td>${X.l.length}</td><td>${ok}</td><td>${(ok/X.l.length*100).toFixed(2)}</td></tr></tbody></table><div class="line"><button class="out" data-do="xall">${X.all?'Скрыть вопросы':'Все вопросы'}</button><button class="red" data-do="xsave">Результат и топ</button></div></div>
+ ${X.all?`<div class="box">${X.l.map((y,k)=>{const r=y.pick!=null&&y.o[y.pick]===y.a;return `<div style="padding:12px 0;border-bottom:1px solid #e7eaec"><div class="lab">Вопрос № ${k+1}${star(y,k)}</div><div class="q">${esc(y.q)}</div>Ваш ответ: <span class="${r?'r':'w'}">${y.pick==null?'нет ответа':esc(y.o[y.pick])}</span>${r?'':`<br>Правильный: <span class="r">${esc(y.a)}</span>`}</div>`}).join('')}</div>`:''}</div></div>`;
+ const opts=(y,k)=>`<div>${y.o.map((o,j)=>`<label class="o"><input type="radio" name="x${k}" data-x="${k}" value="${j}" ${y.pick===j?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
+ return `<div class="pl">${head}<div class="area">${hat}${stud(`До завершения осталось<b class="num" id="left">${hms(X.left)}</b>Вы ответили на <span id="cnt">${a}</span> из ${X.l.length}<br><button class="red" data-do="xall">${X.all?'По одному вопросу':'Показать все вопросы'}</button>`)}
+ ${X.all?X.l.map((y,k)=>`<div class="box"><div class="lab">Вопрос № ${k+1}${star(y,k)}</div><div class="q">${esc(y.q)}</div>${opts(y,k)}</div>`).join(''):''}<div class="box">${X.all?'':`<div class="nav"><button data-xi="${X.i-1}" aria-label="Предыдущий вопрос" ${X.i?'':'disabled'}>‹</button><select id="xs" aria-label="Номер вопроса">${X.l.map((_,k)=>`<option value="${k}" ${k===X.i?'selected':''}>Вопрос № ${k+1}</option>`).join('')}</select><button data-xi="${X.i+1}" aria-label="Следующий вопрос" ${X.i+1<X.l.length?'':'disabled'}>›</button>${star(q,X.i)}</div><div class="q">${esc(q.q)}</div>${opts(q,X.i)}`}
+ <div class="line"><div class="ns">${X.l.map((y,k)=>`<button data-xi="${k}" class="${k===X.i&&!X.all?'c':''} ${y.pick!=null?'a':''}" aria-label="Вопрос ${k+1}">${k+1}</button>`).join('')}</div><button class="end" data-do="xend">Завершить</button></div></div>
+ ${X.sure?`<div class="box ask" role="alert"><b>Завершить тестирование?</b> Без ответа: ${X.l.length-a}.<div class="line" style="justify-content:flex-start"><button class="red" data-do="xyes">Да, завершить</button><button class="out" data-do="xno">Продолжить тест</button></div></div>`:''}</div></div>`}
+};
+
+/* ================= Логика теста ================= */
+/* n случайных вопросов из всей базы теста: сначала те, что ещё не попадались, потом по новому кругу */
+const seen={};
+const deal=(t,n,m)=>{const p=TESTS[t].qs||QS,s=seen[m+t]||(seen[m+t]=new Set()),ids=p.map((_,i)=>i);n=Math.min(n,p.length);
+ let g=mix(ids.filter(i=>!s.has(i))).slice(0,n);if(g.length<n){g=g.concat(mix(ids.filter(i=>!g.includes(i))).slice(0,n-g.length));s.clear()}g.forEach(i=>s.add(i));return cards(mix(g).map(i=>p[i]),TESTS[t].t)};
+const cards=(l,from)=>l.map(([q,o,a])=>({from,q,a:o[a],o:mix(o),pick:null}));
+const open=(t,l,src)=>{Q={t,l,src,t1:Date.now(),i:0,phase:'main',pts:0,acc:0,spd:0,fix:0,fixn:0,t0:Date.now(),fresh:1}};
+const begin=t=>open(t,deal(t,TESTS[t].qs?TESTS[t].n:8,'s'));
+const drill=src=>{const l=me.notes.filter(x=>!src||x.from===src);if(!l.length)return go('notes');open(-1,mix(l).map(x=>({...x,o:mix(x.o),pick:null})),src);go('quiz')};
+const beginX=t=>{const l=deal(t,TESTS[t].pl,'p'),max=l.length*60;X={t,l,i:0,max,left:max,stop:Date.now()+max*1e3}};
+const pick=k=>{const ag=Q.phase==='again',q=(ag?Q.ag:Q.l)[Q.i];if(q.pick!=null||!q.o[k])return;q.pick=k;q.ok=q.o[k]===q.a;const n=Q.l.length;let g=0;
+ if(q.ok&&!ag){const s=(Date.now()-Q.t0)/1000,b=300/n*Math.max(0,Math.min(1,(30-s)/27));Q.acc+=700/n;Q.spd+=b;g=700/n+b}
+ if(q.ok&&ag&&q.was===false){g=350/n;Q.fix+=g;Q.fixn++}
+ Q.pts+=g;Q.fly=Math.round(g);Q.fresh=0;render(1);Q.fly=0;$('[data-do=next]')?.focus({preventScroll:true})};
+const next=()=>{const ag=Q.phase==='again',set=ag?Q.ag:Q.l;if(set[Q.i].pick==null)return;Q.fresh=1;if(!ag&&Q.i+1===set.length)Q.used=(Date.now()-Q.t1)/1000;
+ if(Q.i+1<set.length){Q.i++;Q.t0=Date.now()}else if(!ag&&Q.l.some(q=>q.un||!q.ok))Q.phase='gate';else return finish();render()};
+const again=()=>{Q.ag=mix(Q.l.filter(q=>q.un||!q.ok)).map(q=>({from:q.from,q:q.q,a:q.a,o:mix(q.o),pick:null,was:q.ok}));Q.phase='again';Q.i=0;Q.fresh=1;render()};
+/* 100% и время считаются по первому проходу, повтор ошибок на них не влияет */
+const record=r=>{R=r;if(r.t<0||TESTS[r.t].arc)return;const k=r.t+r.m,o=me.best[k],p=pct(r.right,r.n),c=(o?o.c:0)+(p===100?1:0),n={p,s:Math.round(r.time)};me.best[k]={...(o&&better(o,n)<=0?o:n),c};save()};
+const finish=()=>{record({t:Q.t,m:'std',src:Q.src||'',n:Q.l.length,right:Q.l.filter(q=>q.ok).length,time:Q.used,pts:Math.round(Q.acc+Q.spd+Q.fix)});Q=null;go('result')};
+const endX=()=>{if(X.end)return;X.end=1;X.sure=0;X.all=0;X.used=X.max-X.left;render()};
+const saveX=()=>{const n=X.l.length,ok=X.l.filter(y=>y.pick!=null&&y.o[y.pick]===y.a).length,k=ok/n;record({t:X.t,m:'plat',n,right:ok,time:X.used,pts:Math.round(700*k+300*k*X.left/X.max)});X=null;go('result')};
+/* Разбор вопросов из формы */
+const parse=v=>{const l=[],bad=[];v.replace(/\r/g,'').split(/\n\s*\n/).filter(b=>b.trim()).forEach((b,i)=>{const [q,...o]=b.split('\n').map(x=>x.trim()).filter(Boolean),k=o.flatMap((x,j)=>x[0]==='*'?[j]:[]),c=o.map(x=>x.replace(/^\*\s*/,''));
+ const e=o.length<2?'нужно хотя бы два варианта':!k.length?'не отмечен верный ответ':k.length>1?'отмечено несколько верных ответов':c.some(x=>!x)?'есть пустой вариант':new Set(c).size<c.length?'есть одинаковые варианты':'';e?bad.push(`Вопрос ${i+1}: ${e}.`):l.push([q,c,k[0]])});return{l,bad}};
+let touched=0;
+const check=()=>{const {l,bad}=parse($('#aq').value),N=l.length,f=$('#an');if(!touched&&N)f.value=Math.min(30,N);const n=+f.value,ok=Number.isInteger(n)&&n>0;
+ $('#as').textContent=bad[0]?bad[0]+(bad.length>1?` И ещё ошибок: ${bad.length-1}.`:''):N?`Распознано: ${qn(N)}.`:'';$('#as').className='small '+(bad[0]?'err':'good');
+ document.querySelectorAll('[data-n]').forEach(b=>{const a=b.dataset.n==='all';b.disabled=!N||!a&&+b.dataset.n>N;b.setAttribute('aria-pressed',!!N&&(a?n===N:n===+b.dataset.n&&n!==N))});
+ $('#ai').textContent=!ok?'Введите целое число от 1.':!N?'Вопросы для каждой попытки выбираются случайно из всего списка.':n>N?`В списке только ${qn(N)}. Уменьшите число или добавьте вопросы.`:n===N?`Каждый раз все ${qn(N)} в новом порядке. Чтобы менялся и набор, поставьте меньше ${N}.`:`Каждый раз ${n} случайных из ${N}, сначала те, что ещё не попадались. Время: ${n} мин.`;
+ return{l,err:!$('#at').value.trim()?['#at','Напишите название теста.']:bad[0]?['#aq',bad[0]]:!N?['#aq','Добавьте хотя бы один вопрос.']:!ok||n>N?['#an',`Число вопросов для Платонуса должно быть от 1 до ${N}.`]:null,n}};
+const addTest=()=>{const c=check();if(c.err){$('#ae').textContent=c.err[1];$(c.err[0]).focus();return}
+ TESTS.push({t:$('#at').value.trim(),d:$('#ad').value.trim(),n:c.l.length,e:0,v:0,pl:c.n,qs:c.l});mode='plat';tab='now';go('test-'+(TESTS.length-1))};
+const start=t=>{const f=()=>{if(mode==='plat'){beginX(t);go('platonus')}else{begin(t);go('quiz')}};me.nick?f():login(f)};
+const login=f=>{after=f||null;$('#nick').value=me.nick;$('#pin').value='';$('#login').showModal()};
+$('#lf').addEventListener('submit',e=>{const n=$('#nick').value.trim();if(!n){e.preventDefault();return}me.nick=n;save();const f=after;after=null;setTimeout(()=>f?f():render(1))});
+$('#lc').addEventListener('click',()=>$('#login').close());
+
+/* ================= Показ экрана и события ================= */
+const render=keep=>{clearInterval(tick);let h=location.hash.slice(1)||'home',arg;if(h==='archive'){tab='arc';h='home'}if(h.startsWith('test-')){arg=+h.slice(5);h=TESTS[arg]?'test':'home'}if(!V[h]||h==='add'&&me.stud)h='home';
+ app.innerHTML=V[h](arg);if(!keep)scrollTo(0,0);if(h==='add'){touched=0;check()}
+ if(h==='result'&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const el=$('#big'),n=+el.dataset.p,t0=performance.now()+150;const f=t=>{if(!el.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/900));el.textContent=Math.round(n*(1-(1-k)**3))+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+ if(h==='platonus'&&!X.end)tick=setInterval(()=>{X.left=Math.max(0,Math.round((X.stop-Date.now())/1000));$('#left').textContent=hms(X.left);if(!X.left)endX()},500)};
+const DO={undo:()=>{me.notes=gone;gone=null;save();render(1)},role:()=>{me.stud=!me.stud;save();render(1)},sample:()=>{$('#aq').value=QS.map(([q,o,a])=>[q,...o.map((x,i)=>(i===a?'*':'')+x)].join('\n')).join('\n\n');touched=1;$('#an').value=10;check()},theme:()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'},login:()=>login(),
+ unsure:()=>{const q=Q.l[Q.i];q.un=!q.un;Q.fresh=0;render(1);$('.unsure').focus({preventScroll:true})},note:()=>{flip((Q.phase==='again'?Q.ag:Q.l)[Q.i]);Q.fresh=0;render(1);$('.keep').focus({preventScroll:true})},next,again,finish,
+ leave:()=>{const t=X.t;X=null;go('test-'+t)},xall:()=>{X.all=!X.all;render(1)},xend:()=>{X.sure=1;render(1);$('.ask').scrollIntoView({block:'nearest'})},xno:()=>{X.sure=0;render(1)},xyes:endX,xsave:saveX};
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+ if(d.do){e.preventDefault();DO[d.do]()}else if(d.n){touched=1;$('#an').value=d.n==='all'?parse($('#aq').value).l.length:d.n;check()}else if(d.start)start(+d.start);else if(d.pick)pick(+d.pick);
+ else if(d.tab){tab=d.tab;if(location.hash==='#archive')history.replaceState(null,'','#home');render(1)}else if(d.mode){mode=d.mode;render(1)}else if(d.star){flip(X.l[d.star]);render(1);$(`[data-star="${d.star}"]`).focus({preventScroll:true})}else if('drill' in d)drill(d.drill);else if('wipe' in d)wipe(d.wipe);else if(d.del){gone=[...me.notes];me.notes.splice(+d.del,1);save();render(1)}
+ else if(d.xi){X.all=0;X.i=+d.xi;render(1)}
+ else if(d.rate){document.querySelectorAll('#rate button').forEach(x=>x.classList.toggle('on',x===b));$('#rt').textContent='Спасибо, учли'}});
+document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;$('#rows').innerHTML=rows()}else if(e.target.closest('#af')){if(e.target.id==='an')touched=1;$('#ae').textContent='';check()}});
+document.addEventListener('submit',e=>{if(e.target.id==='af'){e.preventDefault();addTest()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='xs'){X.i=+t.value;render(1)}else if(t.dataset.x){const k=+t.dataset.x;X.l[k].pick=+t.value;$('#cnt').textContent=X.l.filter(y=>y.pick!=null).length;document.querySelectorAll('.ns button')[k].classList.add('a')}});
+document.addEventListener('keydown',e=>{if(location.hash!=='#quiz'||!Q||Q.phase==='gate'||$('#login').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^(Digit|Numpad)[1-9]$/.test(e.code))pick(+e.code.slice(-1)-1);else if(e.code==='KeyU'&&Q.phase==='main')DO.unsure();else if(e.code==='KeyS')DO.note();else if(e.key==='Enter'&&!e.target.closest('button,a')){next()}});
+addEventListener('hashchange',()=>{gone=null;render()});
+render();
+}
+</script>
+</body>
+</html>
